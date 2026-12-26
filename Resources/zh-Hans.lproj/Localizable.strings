@@ -1,0 +1,52 @@
+/* TouchBar Control — Simplified Chinese (zh-Hans / zh-CN)
+   英文原文作为查找键；翻译时请保留 %ld、%% 等格式占位符。 */
+
+/* 顶栏 */
+"Touch Bar" = "触控栏";
+"Touch Bar not detected" = "未检测到触控栏";
+"Touch Bar not found" = "未检测到触控栏";
+"Fixed at %ld%% by TouchBar Control" = "已由 TouchBar Control 固定在 %ld%%";
+"Managed by macOS" = "由 macOS 管理";
+"Manual brightness" = "手动亮度";
+
+/* 模式标签 */
+"Fixed" = "固定中";
+"Automatic" = "自动";
+"Manual" = "手动";
+"Unavailable" = "不可用";
+
+/* 亮度读数 */
+"Idle" = "空闲";
+"No display" = "无显示";
+"%ld nits" = "%ld 尼特";
+"Active" = "亮起";
+"Panel off" = "已关闭";
+"Idle · panel off" = "空闲 · 已关闭";
+"Idle · dimmed" = "空闲 · 已变暗";
+"Very low levels can still flicker on affected panels." = "在受影响的触控栏上，亮度过低仍可能闪烁。";
+
+/* 开关 */
+"Keep brightness fixed" = "保持亮度固定";
+"Ignores ambient light and re-applies after sleep or wake." = "忽略环境光，并在睡眠或唤醒后自动重新应用。";
+"Prevent idle flicker" = "防止空闲闪烁";
+"Keeps the Touch Bar out of the low-power idle step that makes it glow or flash." = "避免触控栏进入会使其发光或闪烁的低功耗空闲状态。";
+
+/* 登录时启动 */
+"Launch at Login" = "登录时启动";
+"Approve in System Settings → General → Login Items." = "请在“系统设置”→“通用”→“登录项”中允许。";
+"Not permitted. Move TouchBar Control to /Applications and try again." = "权限不足。请将 TouchBar Control 移到“应用程序”文件夹后重试。";
+"Could not register. Move TouchBar Control to /Applications and try again." = "无法注册。请将 TouchBar Control 移到“应用程序”文件夹后重试。";
+
+/* 底部按钮 */
+"Restore Automatic" = "恢复自动";
+"Hand Touch Bar brightness back to macOS auto-brightness" = "将触控栏亮度交还给 macOS 自动亮度";
+"Quit" = "退出";
+"Quit TouchBar Control and restore automatic brightness" = "退出 TouchBar Control 并恢复自动亮度";
+
+/* 辅助功能与状态栏提示 */
+"Touch Bar Brightness" = "触控栏亮度";
+"Touch Bar brightness" = "触控栏亮度";
+"%ld percent" = "%ld%%";
+"%ld%% brightness" = "%ld%% 亮度";
+"Touch Bar: fixed at %ld%%" = "触控栏：已固定在 %ld%%";
+"Touch Bar: automatic (%ld%%)" = "触控栏：自动（%ld%%）";

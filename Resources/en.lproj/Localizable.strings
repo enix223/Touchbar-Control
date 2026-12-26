@@ -1,0 +1,53 @@
+/* TouchBar Control — English (en-US)
+   English source text is used as the lookup key; this file is the base table.
+   Keep the format specifiers (%ld, %%) intact in every translation. */
+
+/* Header */
+"Touch Bar" = "Touch Bar";
+"Touch Bar not detected" = "Touch Bar not detected";
+"Touch Bar not found" = "Touch Bar not found";
+"Fixed at %ld%% by TouchBar Control" = "Fixed at %ld%% by TouchBar Control";
+"Managed by macOS" = "Managed by macOS";
+"Manual brightness" = "Manual brightness";
+
+/* Mode pill */
+"Fixed" = "Fixed";
+"Automatic" = "Automatic";
+"Manual" = "Manual";
+"Unavailable" = "Unavailable";
+
+/* Brightness readout */
+"Idle" = "Idle";
+"No display" = "No display";
+"%ld nits" = "%ld nits";
+"Active" = "Active";
+"Panel off" = "Panel off";
+"Idle · panel off" = "Idle · panel off";
+"Idle · dimmed" = "Idle · dimmed";
+"Very low levels can still flicker on affected panels." = "Very low levels can still flicker on affected panels.";
+
+/* Toggles */
+"Keep brightness fixed" = "Keep brightness fixed";
+"Ignores ambient light and re-applies after sleep or wake." = "Ignores ambient light and re-applies after sleep or wake.";
+"Prevent idle flicker" = "Prevent idle flicker";
+"Keeps the Touch Bar out of the low-power idle step that makes it glow or flash." = "Keeps the Touch Bar out of the low-power idle step that makes it glow or flash.";
+
+/* Launch at Login */
+"Launch at Login" = "Launch at Login";
+"Approve in System Settings → General → Login Items." = "Approve in System Settings → General → Login Items.";
+"Not permitted. Move TouchBar Control to /Applications and try again." = "Not permitted. Move TouchBar Control to /Applications and try again.";
+"Could not register. Move TouchBar Control to /Applications and try again." = "Could not register. Move TouchBar Control to /Applications and try again.";
+
+/* Footer */
+"Restore Automatic" = "Restore Automatic";
+"Hand Touch Bar brightness back to macOS auto-brightness" = "Hand Touch Bar brightness back to macOS auto-brightness";
+"Quit" = "Quit";
+"Quit TouchBar Control and restore automatic brightness" = "Quit TouchBar Control and restore automatic brightness";
+
+/* Accessibility and tray tooltip */
+"Touch Bar Brightness" = "Touch Bar Brightness";
+"Touch Bar brightness" = "Touch Bar brightness";
+"%ld percent" = "%ld percent";
+"%ld%% brightness" = "%ld%% brightness";
+"Touch Bar: fixed at %ld%%" = "Touch Bar: fixed at %ld%%";
+"Touch Bar: automatic (%ld%%)" = "Touch Bar: automatic (%ld%%)";
