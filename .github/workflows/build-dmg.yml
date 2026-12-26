@@ -1,0 +1,123 @@
+name: Build DMG
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build TouchBar Control DMG
+    runs-on: macos-15
+    permissions:
+      contents: write # needed to upload assets to the published GitHub Release
+    env:
+      # Optional signing/notarization secrets. When DEVELOPER_ID_CERT_BASE64 is set,
+      # the app is signed with that Developer ID Application certificate, notarized
+      # and stapled. Otherwise the build is ad-hoc signed (not notarized).
+      DEVELOPER_ID_CERT_BASE64: ${{ secrets.DEVELOPER_ID_CERT_BASE64 }}
+      DEVELOPER_ID_CERT_PASSWORD: ${{ secrets.DEVELOPER_ID_CERT_PASSWORD }}
+      NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+      NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+      NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID || 'N9HG25YR8L' }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Read version
+        id: version
+        run: echo "version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)" >> "$GITHUB_OUTPUT"
+
+      - name: Import Developer ID certificate and notary credentials
+        id: signing
+        if: env.DEVELOPER_ID_CERT_BASE64 != ''
+        run: |
+          set -euo pipefail
+          KEYCHAIN_PATH="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 32)"
+          CERT_PATH="$RUNNER_TEMP/developer-id.p12"
+
+          printf '%s' "$DEVELOPER_ID_CERT_BASE64" | base64 --decode > "$CERT_PATH"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$DEVELOPER_ID_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" >/dev/null
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          rm -f "$CERT_PATH"
+
+          IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" \
+            | sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p' | head -n 1)"
+          if [ -z "$IDENTITY" ]; then
+            echo "error: imported certificate is not a 'Developer ID Application' identity" >&2
+            security find-identity -v -p codesigning "$KEYCHAIN_PATH" >&2 || true
+            exit 1
+          fi
+          echo "identity=$IDENTITY" >> "$GITHUB_OUTPUT"
+          echo "Using identity: $IDENTITY"
+
+          if [ -z "${NOTARY_APPLE_ID:-}" ] || [ -z "${NOTARY_PASSWORD:-}" ]; then
+            echo "error: NOTARY_APPLE_ID and NOTARY_PASSWORD secrets are required when signing is configured" >&2
+            exit 1
+          fi
+          xcrun notarytool store-credentials "touchbar-notary" \
+            --keychain "$KEYCHAIN_PATH" \
+            --team-id "$NOTARY_TEAM_ID" \
+            --apple-id "$NOTARY_APPLE_ID" \
+            --password "$NOTARY_PASSWORD"
+
+      - name: Build signed and notarized DMG
+        if: steps.signing.outcome == 'success'
+        run: ./Scripts/distribute.sh --identity "${{ steps.signing.outputs.identity }}" --profile touchbar-notary
+
+      - name: Build ad-hoc signed DMG
+        if: steps.signing.outcome != 'success'
+        run: |
+          echo "::notice::No DEVELOPER_ID_CERT_BASE64 secret configured - building an ad-hoc signed DMG (not notarized)."
+          ./Scripts/distribute.sh --identity - --skip-notarize
+
+      - name: Remove signing keychain
+        if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+
+      - name: Generate checksums
+        run: |
+          cd dist
+          shasum -a 256 TouchBarControl-*.dmg TouchBarControl-*.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Upload DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TouchBarControl-${{ steps.version.outputs.version }}
+          path: |
+            dist/TouchBarControl-*.dmg
+            dist/TouchBarControl-*.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Upload assets to GitHub Release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG_NAME" \
+            dist/TouchBarControl-*.dmg \
+            dist/TouchBarControl-*.zip \
+            dist/SHA256SUMS.txt \
+            --clobber

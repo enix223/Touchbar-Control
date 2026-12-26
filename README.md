@@ -144,6 +144,25 @@ On failure the script prints Apple's issues and writes the full log to
 `dist/notary-*.log.json`. Bump `CFBundleShortVersionString` in `Resources/Info.plist`
 before cutting a new release.
 
+### GitHub Actions
+
+`.github/workflows/build-dmg.yml` runs the same `Scripts/distribute.sh` on GitHub's
+macOS runners for pushes to `main`, pull requests, manual runs and **published GitHub
+Releases**. It uploads the DMG, ZIP and `SHA256SUMS.txt` as workflow artifacts, and when
+a release is published it attaches them to that release as assets (`gh release upload
+--clobber`). Without signing secrets the build is ad-hoc signed (not notarized).
+
+For notarized builds, add these repository secrets (Settings → Secrets and variables →
+Actions):
+
+| Secret | Value |
+|---|---|
+| `DEVELOPER_ID_CERT_BASE64` | base64 of the Developer ID Application certificate + private key exported from Keychain Access as `.p12` (`base64 -i DeveloperID.p12 \| pbcopy`) |
+| `DEVELOPER_ID_CERT_PASSWORD` | the `.p12` export password |
+| `NOTARY_APPLE_ID` | your Apple ID email |
+| `NOTARY_PASSWORD` | the app-specific password from the one-time setup |
+| `NOTARY_TEAM_ID` | optional; defaults to `N9HG25YR8L` |
+
 ## Using the panel
 
 ![How to use TouchBar Control in five steps](docs/images/how-to-use.png)
